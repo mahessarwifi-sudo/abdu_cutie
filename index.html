@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>For My Baby ♡</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Patrick+Hand&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+
+body{
+  font-family:'Patrick Hand', cursive;
+  background: linear-gradient(135deg,#2e0810,#4a0c17,#a11d35);
+  color:#fffaf0;
+  min-height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:flex-start;
+  padding:2em 1em;
+}
+
+.page{
+  display:none;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+  width:100%;
+  max-width:480px;
+}
+
+.page.active{
+  display:flex;
+  animation:fadeIn 0.6s ease forwards;
+}
+
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(20px);}
+  to{opacity:1;transform:translateY(0);}
+}
+
+h1{
+  font-family:'Great Vibes', cursive;
+  font-size:2.7rem;
+  margin-bottom:0.6em;
+  text-shadow:0 0 10px #f5e0b8;
+}
+
+.subtitle{
+  font-size:1.05rem;
+  margin-bottom:1.5em;
+  opacity:0.9;
+}
+
+.timer-box{
+  font-size:2rem;
+  padding:0.9em 2em;
+  border:2px solid #ffe4e9;
+  border-radius:15px;
+  background:rgba(255,228,233,0.2);
+  margin-bottom:1em;
+}
+
+button{
+  cursor:pointer;
+  border:none;
+  border-radius:50px;
+  padding:0.6em 1.6em;
+  margin:0.5em;
+  background:#ffe4e9;
+  color:#a11d35;
+  font-size:1rem;
+}
+
+.envelope-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:1rem;
+  width:100%;
+}
+
+.envelope-card{
+  height:120px;
+  background:#ffe4e9;
+  color:#a11d35;
+  border-radius:12px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:1rem;
+  font-weight:600;
+  cursor:pointer;
+}
+
+.envelope-card.opened{
+  background:#fffaf0;
+}
+
+.card{
+  background:#ffe4e9;
+  color:#a11d35;
+  padding:1.5em;
+  border-radius:15px;
+  text-align:left;
+  line-height:1.7;
+  font-size:1rem;
+  min-height:140px;
+  margin-bottom:1em;
+}
+
+@media(max-width:400px){
+  h1{font-size:2.2rem;}
+  .card{font-size:0.95rem;}
+}
+</style>
+</head>
+
+<body>
+
+<!-- Page 1 -->
+<div class="page active" id="p1">
+  <h1>For My Baby 🤍</h1>
+  <p class="subtitle">Just give me a moment.</p>
+  <div class="timer-box">
+    <span id="min">00</span>:<span id="sec">15</span>
+  </div>
+  <button id="startBtn" style="display:none;">Continue</button>
+</div>
+
+<!-- Page 2 -->
+<div class="page" id="p2">
+  <h1>Hey you…</h1>
+  <p class="subtitle">I wanted you to see this.</p>
+  <button onclick="goTo(3)">Okay</button>
+</div>
+
+<!-- Page 3 -->
+<div class="page" id="p3">
+  <h1>Choose one</h1>
+  <p class="subtitle">Whichever feels right.</p>
+  <div class="envelope-grid">
+    <div class="envelope-card" data-page="4">My Thoughts</div>
+    <div class="envelope-card" data-page="5">My Feelings</div>
+  </div>
+  <button onclick="goTo(6)">Next</button>
+</div>
+
+<!-- Envelope 1 -->
+<div class="page" id="p4">
+  <h1>A Thought</h1>
+  <div class="card" id="text4"></div>
+  <button onclick="goTo(3)">Back</button>
+</div>
+
+<!-- Envelope 2 -->
+<div class="page" id="p5">
+  <h1>A Feeling</h1>
+  <div class="card" id="text5"></div>
+  <button onclick="goTo(3)">Back</button>
+</div>
+
+<!-- Final Letter -->
+<div class="page" id="p6">
+  <h1>Just This</h1>
+  <div class="card" id="text6"></div>
+  <button onclick="goHome()">Start Again</button>
+</div>
+
+<script>
+const pages=document.querySelectorAll('.page');
+
+function goTo(n){
+  pages.forEach(p=>p.classList.remove('active'));
+  document.getElementById('p'+n).classList.add('active');
+  if(letterTexts[n]) typeWriter(n);
+}
+
+/* 15 second timer */
+let t=15;
+const minEl=document.getElementById('min');
+const secEl=document.getElementById('sec');
+const startBtn=document.getElementById('startBtn');
+let timer;
+
+function startTimer(){
+  timer=setInterval(()=>{
+    t--;
+    secEl.textContent=String(t).padStart(2,'0');
+    if(t<=0){
+      clearInterval(timer);
+      startBtn.style.display='inline-block';
+    }
+  },1000);
+}
+startTimer();
+
+startBtn.onclick=()=>goTo(2);
+
+/* Paragraphs unchanged */
+const letterTexts={
+4:"Sometimes I think about you without realizing it. In small moments. In silence. In random pauses during the day. You’ve become part of my thoughts so naturally, it feels calm and safe.",
+5:"What I feel for you is gentle but deep. Not loud. Not forced. Just steady. The kind of feeling that makes me smile quietly and feel understood without needing many words.",
+6:"I don’t need a special day to care about you. I just like knowing you exist, that I can talk to you, laugh with you, and share small pieces of life. You matter to me more than you know. Always."
+};
+
+/* Typewriter */
+function typeWriter(id){
+  const el=document.getElementById('text'+id);
+  el.innerHTML="";
+  const words=letterTexts[id].split(" ");
+  let i=0;
+  (function write(){
+    if(i<words.length){
+      el.innerHTML+=words[i++]+" ";
+      setTimeout(write,180);
+    }
+  })();
+}
+
+/* Envelopes */
+document.querySelectorAll('.envelope-card').forEach(card=>{
+  card.onclick=()=>{
+    card.classList.add('opened');
+    goTo(card.dataset.page);
+  };
+});
+
+/* Home reset */
+function goHome(){
+  clearInterval(timer);
+  t=15;
+  secEl.textContent="15";
+  document.querySelectorAll('.envelope-card').forEach(c=>c.classList.remove('opened'));
+  for(let i=4;i<=6;i++) document.getElementById('text'+i).innerHTML="";
+  startBtn.style.display="inline-block";
+  goTo(1);
+}
+</script>
+
+</body>
+</html><!DOCTYPE html>
+<html>
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title></title>
+</head>
+
+<body>
+  
+</body>
+
+</html>
